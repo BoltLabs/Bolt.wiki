@@ -1,0 +1,102 @@
+***
+
+# Ubuntu 16.04 and 18.04 Server, Debian 8 & 9 
+
+### Dependency Build Instructions 
+
+```bash
+sudo apt-get update && sudo apt-get upgrade   
+sudo apt-get install -y git cmake make g++ curl wget python-dev
+```   
+
+### Cloning Bolt's git repository
+```bash
+git clone --recursive https://github.com/BoltLabs/bolt.git bolt_build   
+```
+
+### Building static Boost
+
+To automate this step, you can use `sudo bolt_build/ci/bootstrap_boost.sh  --m` (the optional 'minimum' flag reduces compilation time but may break Boost for other use cases than building the bolt_node) which does essentially this:
+
+```bash
+wget -O boost_1_66_0.tar.gz https://netix.dl.sourceforge.net/project/boost/boost/1.66.0/boost_1_66_0.tar.gz   
+tar xzvf boost_1_66_0.tar.gz   
+cd boost_1_66_0   
+./bootstrap.sh --with-libraries=filesystem,iostreams,log,program_options,thread   
+./b2 --prefix=/usr/local/boost link=static install   
+cd ..
+```
+
+### Building bolt node
+
+```bash
+cd bolt_build   
+
+git submodule update --init --force --recursive
+
+cmake -DBOOST_ROOT=/usr/local/boost/ -G "Unix Makefiles"   
+make bolt_node   
+
+```
+Optional: You can also add custom cmake flags like ` -DACTIVE_NETWORK=bolt_test_network ` if you want to run a private testnet. 
+
+To copy the binaries into the parent folder and see if they are working, you can use 
+`cp bolt ../bolt && cd .. && ./bolt_node --diagnostics`
+This will also create the `/root/Bolt` folder that will contain all specific data. If you want to use a different folder, you can add a custom `--data_path /root/Bolt` parameter each time you run bolt_node. 
+
+To start the node daemon in the background, use `nohup ./bolt_node --daemon &`, but beforehand you might want to edit the config.json in `Bolt/config.json` to accept RPC calls and to change the default RPC port. 
+Nohup helps to continue running the script in background even after you log out from shell. The ampersand creates a subshell. 
+
+
+If a build fails, delete these temporary files before you try again
+```
+rm -rf CmakeCache.txt
+rm -rf CMakeFiles
+```
+
+# CentOS 7  
+
+You need to install a custom repository or this will fail with c++: error: unrecognized command line option ‘-std=c++14’
+
+```bash
+sudo yum -y check-update   
+sudo yum -y install git curl wget bzip2 python-devel cmake
+
+sudo yum -y install centos-release-scl
+sudo yum -y install devtoolset-7
+scl enable devtoolset-7 bash
+
+sudo yum install -y https://dl.fedoraproject.org/pub/epel/epel-release-latest-7.noarch.rpm
+sudo yum install -y cryptopp cryptopp-devel
+```
+
+Tools that are included in the above package: gcc gcc-c++  libstdc++-static make
+
+# compiling on low end VPS
+
+You'll need either 2GB Ram for a successful compile, or a generous swap file: 
+
+sudo fallocate -l 2G /swapfile  
+sudo chmod 600 /swapfile  
+sudo mkswap /swapfile  
+sudo swapon /swapfile
+
+# check block count  
+./bolt_node --debug_block_count
+
+
+# OSX
+
+```export CPLUS_INCLUDE_PATH=/usr/include/python2.7
+git clone https://github.com/BoltLabs/bolt.git
+cd bolt
+sh ci/bootstrap_boost.sh
+git submodule update --init --recursive
+cmake -DBOOST_ROOT=/usr/local/boost/ -G "Unix Makefiles"
+make
+./bolt_node --daemon
+```
+
+To shorten boost build time, you can add `--m` after bootstrap_boost.sh, but you may break boost for other use cases then. 
+
+data will be stored in ~/Library/Bolt
