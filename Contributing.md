@@ -2,7 +2,7 @@
 We will soon be accepting applications for artist grants. If you are a producer who is not an artist, or if you know producers who would like to accept grants, consider setting up a new Bolt DFO. Contact us on [Discord](https://discord.gg/C9VRysG) for more information.
 # Miners
 You can earn Bolt by helping producers on Bolt marketplaces. Producers request goods and services, which you can provide yourself or buy from Amazon and send to the producer. Currently, for every $1 of goods given to producers, miners receive 1 Bolt. Subscribe to our newsletter at [bolt.bz](http://bolt.bz) to get notified when mining is available.
-Bolt only uses proof of work to prevent network spam, you cannot earn Bolt by spending computing cycles.
+Bolt only uses Proof of Work to prevent network spam, you cannot earn Bolt by spending computing cycles.
 # Sponsors
 Multiple Bolt DFOs are looking for funding. Most DFOs will reward sponsors with Bolt in exchange for financial contributions. To get notified when DFOs are looking for funding, join the newsletter at [bolt.bz](http://bolt.bz) or contact us on [Discord](https://discord.gg/C9VRysG).
 # Developers
